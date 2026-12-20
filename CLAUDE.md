@@ -10,7 +10,7 @@ Parent repo for a zone-valve heating system. It holds five submodules and no cod
 
 The house has two systems. Hydronic is a boiler, pump and zone valves on GPIO, with an end switch on each valve. Electric is a radiator on a Zigbee relay over MQTT, with no feedback. The name `boiler-relay` covers both. Each zone has a `system` field, `hydronic` or `electric`.
 
-`boiler-relay`, `mqtt-bridge` and `hb-heating-plugin` track `develop`. `heating-web` and `heating-alarm` track `main`. Work inside a submodule on its own branch, commit and push there, then commit the new pointer here.
+`boiler-relay`, `mqtt-bridge` and `hb-heating-plugin` track `develop`. `heating-web` and `heating-alarm` track `main`. Work inside a submodule on its own branch and commit there. Ask the user before every push, in any repo including this one, and before every tag. Commit the new pointer here after the submodule push.
 
 ## Redis contract
 

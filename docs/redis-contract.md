@@ -18,15 +18,15 @@ The status keys in the second table do not start with a sensor path. They start 
 
 | Key suffix | Payload | Writer | Delivery | Readers |
 | --- | --- | --- | --- | --- |
-| `current_temperature` | JSON `{"value", "units", "time"}`, `units` is `C` | `mqtt-bridge` | SET+PUB | `boiler-relay` GET, plugin PUB |
+| `current_temperature` | JSON `{"value", "units", "time"}`, `units` is `C` | `mqtt-bridge` | SET+PUB | `boiler-relay` GET, `heating-web` GET, `heating-alarm` GET, plugin PUB |
 | `current_relative_humidity` | JSON `{"value", "units", "time"}`, `units` is `%` | `mqtt-bridge` | SET+PUB | plugin PUB |
 | `current_battery_level` | JSON `{"value", "units", "time"}`, `units` is `%` | `mqtt-bridge` | SET+PUB | plugin PUB |
 | `current_battery_voltage` | JSON `{"value", "units", "time"}`, `units` is `V` | `mqtt-bridge` | SET+PUB | none |
-| `target_temperature` | JSON `{"value", "units"}`, `units` is `C` | plugin | SET+PUB | `boiler-relay` GET, plugin GET at startup |
-| `target_heatingcooling_state` | integer, 0 off, 1 heat | plugin | SET+PUB | `boiler-relay` GET, plugin GET at startup |
-| `boost` | `true` or `false` | plugin | SET, with an expiry while `true` | `boiler-relay` GET |
-| `control_value` | float from 0 to 1 | `boiler-relay` | SET | none |
-| `heating_cooling_state` | integer, 0 or 1 | `boiler-relay` | SET+PUB | plugin PUB, plugin GET at startup |
+| `target_temperature` | JSON `{"value", "units"}`, `units` is `C` | plugin | SET+PUB | `boiler-relay` GET, `heating-web` GET, plugin GET at startup |
+| `target_heatingcooling_state` | integer, 0 off, 1 heat | plugin | SET+PUB | `boiler-relay` GET, `heating-web` GET, plugin GET at startup |
+| `boost` | `true` or `false` | plugin | SET, with an expiry while `true` | `boiler-relay` GET, `heating-web` GET |
+| `control_value` | float from 0 to 1 | `boiler-relay` | SET | `heating-web` GET |
+| `heating_cooling_state` | integer, 0 or 1 | `boiler-relay` | SET+PUB | `heating-web` GET, plugin PUB, plugin GET at startup |
 
 `time` is UTC ISO 8601 to the second with a `Z` suffix. `boiler-relay` treats a `current_temperature` whose `time` has not changed for two hours as no heat. `boiler-relay` treats any `target_heatingcooling_state` other than 1 as off. The plugin ends a boost after its `boostMinutes` setting, 60 by default, by writing `false`, and it sets `true` with an expiry 60 seconds longer as a safety net. `boiler-relay` reads a missing `boost` key as no boost.
 
@@ -44,7 +44,7 @@ The status keys in the second table do not start with a sensor path. They start 
 
 ## Version keys
 
-Each service writes its version once at startup. Delivery is SET only. Every key is `heating/versions/<service name>`, and the payload is `{"version", "commit", "time"}`. `time` is the start time. `commit` is the short git hash of the deployed source, with `-dirty` appended for uncommitted changes, or `unknown`. A service that starts while redis is down runs without its key until the next restart. The plugin has no deploy step yet, so its `commit` is always `unknown`.
+Each service writes its version once at startup. Delivery is SET only. Every key is `heating/versions/<service name>`, and the payload is `{"version", "commit", "time"}`. `time` is the start time. `commit` is the short git hash of the deployed source, with `-dirty` appended for uncommitted changes, or `unknown`. A service that starts while redis is down runs without its key until the next restart. The plugin deploy writes `build_info.json` with the commit, so its `commit` reads `unknown` only for a build without that file.
 
 | Key | Writer | Readers |
 | --- | --- | --- |
