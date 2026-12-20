@@ -17,8 +17,10 @@ Reasons for a separate accessory, as the coordinator sees them. The user should 
 ## Decision
 
 - Each zone has an optional Boost switch accessory beside its thermostat. The thermostat keeps no Boost service.
-- Whether a zone has the switch is a config flag per zone.
+- Whether a zone has the switch is a flag per zone in the Homebridge config, next to `thermostats[]`. The web interface does not edit it.
 - Each zone has its own boost length. The user edits it in the web interface, as with the alarm settings in 0002.
+- The lengths have a settings file of their own on the SD card and a redis key of their own, apart from the alarm settings.
+- A length change applies to the next boost. A boost already running keeps the length it started with.
 
 ## Consequences
 
@@ -31,8 +33,4 @@ Reasons for a separate accessory, as the coordinator sees them. The user should 
 
 ## Open questions
 
-- Which config holds the per zone flag: the Homebridge config, next to `thermostats[]`, or `boiler-relay/config/system_config.json`? The plugin is the only reader of the flag, so the Homebridge config fits. The web interface would then edit the length and the Homebridge UI would edit the flag.
-- Does the web interface also edit the flag, so that one page holds both?
-- What happens to `boostMinutes` in the Homebridge config: removed, or kept as the default for a zone with no saved length?
-- Does a length change apply to a boost already running, or from the next boost?
-- Do the lengths use the same SD card file and redis copy as the alarm settings, or a file of their own?
+- Where does a zone's length come from when more than one place has a value? The user said `boostMinutes` stays per zone in the Homebridge config, with the top level value as the default, and that the web interface edits each zone's length. The coordinator proposes one order: the web setting, then the zone's `boostMinutes`, then the top level value. The coordinator also recommends dropping the per zone `boostMinutes` from the Homebridge config, so the web setting is the only per zone value and the top level value is the default.
