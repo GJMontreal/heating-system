@@ -26,13 +26,13 @@ Work that spans more than one service. Each service keeps its own `TODO.md` for 
 
 ## Done
 
-- [x] Fix the BackRoom end switch (`P8_27`), which stayed high after the output turned off. It is verified.
+- [x] Replace the BackRoom end switch (`P8_27`), which stayed high after the output turned off. The new switch is verified.
 - [x] Explain and clear the retained `Offline` on `tele/tasmota_E3738F/LWT` and `tele/zigbee_bridge/LWT`. The gateway publishes its `Online` and will messages without the retain flag, so an old retained `Offline` from an earlier setup was never overwritten. A restart of the gateway on 2026-11-14 showed `Offline` then `Online`, both non-retained. Both retained messages were cleared the same day. A reader that wants the gateway state must watch the live messages, because the topic holds nothing for a new subscriber.
 - [x] Move live control from the legacy `boiler_relay` to `boiler_relay_v2` on 2026-11-08. The legacy unit is installed and disabled, and `boiler_relay_v2_shadow` runs beside `v2` and starts at boot.
 - [x] Add a minimum valve on time of 5 minutes and off time of 13 minutes to the hydronic zones, in `boiler-relay` v0.8.1. A short demand accumulates and releases as one call. A restart or a power cut starts with both minimums satisfied, and an outage counts as time closed. It is live on the device from 2026-11-14.
 - [x] Record each real temperature report in a `readings` table and draw the Trends curve from it, in `heating-web` v0.13.0. The device migrated the history on 2026-11-14.
 - [x] Confirm the Stairwell relay from its own reports, send only on change and refresh every 60 seconds.
-- [x] Verify every zone's end-switch pairing on the device. Common and Kitchen were swapped in the legacy config and are fixed in `v2`. Study, BackRoom and Bedrooms match. BackRoom's end switch was faulty and is fixed.
+- [x] Verify every zone's end-switch pairing on the device. Common and Kitchen were swapped in the legacy config and are fixed in `v2`. Study, BackRoom and Bedrooms match. BackRoom's end switch was faulty and has been replaced.
 - [x] Set the second Bedrooms end switch, `P8_17`, to gpio mode with the pull off. The legacy patch is on `GJMontreal/boiler-relay` `main` at `da30afc`, and the `v2` fix is in `boiler-relay` `54b6bda`.
 - [x] Prove that the SD card and the journal mount at boot with the 30 second device timeout. The second reboot on 2026-11-07 mounted both in 12 seconds.
 - [x] Replace the README diagram with a draw.io SVG. The source is `docs/architecture.drawio.svg`.
