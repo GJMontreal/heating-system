@@ -19,11 +19,11 @@ Work that spans more than one service. Each service keeps its own `TODO.md` for 
 - [ ] Remove the two stale links to the old plugin clone on the device. `homebridge-plugin-name` still points at `/home/debian/heating`, and `homebridge-hydronic-heating` points there again. Homebridge loads the first of the three and skips the others, so only `homebridge-central-heating` matters. Keep them until 1.3.1 has run for a few days, because `/home/debian/heating` is the rollback.
 - [ ] Answer the two open questions in the `heating-alarm` `TODO.md`: what `since` should read after a restart, and how a missing reading on a flagged zone should read.
 - [ ] Check the Alarms page and the alarm notification on the phone. A flag on one zone with a lowest limit above its current temperature should raise "Heating alarm" in the Home app.
-- [ ] Delete the `more_better_modular` branch on origin in `boiler-relay` and `mqtt-bridge`. Both repos track `develop` now. A deleted remote branch is hard to restore, so it waits for the user's go-ahead.
 - [ ] Add `heating-alarm` to `docs/architecture.drawio` and its SVG. They do not show it yet.
 
 ## Done
 
+- [x] Delete the `more_better_modular` branch on origin in `boiler-relay` and `mqtt-bridge` on 2026-12-20. Both were already contained in `develop`.
 - [x] Add the alarm for a stale sensor, a temperature outside a per zone range and a stopped controller heartbeat. It went live on 2026-12-20:
   - `heating-alarm` is a new submodule and service. It reads redis and writes `heating/alarm/state`.
   - `heating-web` has an Alarms page that saves on change. It writes `alarm_settings.json` to the SD card, copies it to `heating/alarm/settings` and refuses to save while the card is not mounted.
