@@ -26,7 +26,7 @@ The interactive Claude session coordinates. It talks to the user, decides what e
 - Run agents in parallel only when they touch different repos or files.
 - A subagent's report is a claim. The coordinator runs the tests or reads the diff before it tells the user the work is done.
 - Decisions that belong to the user go to the user as questions. A subagent does not settle them. It lists them in its report.
-- The coordinator keeps the parent `TODO.md` and `docs/redis-contract.md` current. It writes a record in `docs/adr/` for each decision that changes how the services fit together. The user keeps `docs/architecture.drawio`.
+- The coordinator keeps the parent `TODO.md` and `docs/redis-contract.md` current. Before work starts on a change to how the services fit together, it writes a Proposed record in `docs/adr/` with what the change will be and why, and the user accepts it first. The user keeps `docs/architecture.drawio`.
 
 ## Commands
 
