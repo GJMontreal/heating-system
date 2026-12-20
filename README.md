@@ -14,7 +14,8 @@ The same sensors, setpoints and control loop serve both. A zone belongs to one s
 | `boiler-relay` | Runs a PID loop per zone. Drives the hydronic GPIO outputs and the boiler, and the electric MQTT relay. Despite the name it controls both systems. |
 | `mqtt-bridge` | Copies sensor readings from the MQTT broker into redis. |
 | `hb-heating-plugin` | Homebridge plugin. The UI for setpoints, modes and boost. |
-| `heating-web` | Read-only API and web interface. Reads redis and is deployed on its own, apart from `boiler-relay`. |
+| `heating-web` | API and web interface. Reads redis and writes only the alarm settings. It is deployed on its own, apart from `boiler-relay`. |
+| `heating-alarm` | Raises an alarm for a stale sensor, a temperature outside a zone's range or a stopped controller. The Homebridge plugin turns it into a phone notification. |
 
 Redis connects all of them. Sensors publish to mosquitto, `mqtt-bridge` writes the readings to redis, Homebridge writes setpoints, and `boiler-relay` reads both and switches the relays. `heating-web` only reads redis and the systemd journal, and serves the API and the web interface.
 
@@ -24,7 +25,7 @@ The diagram source is `docs/architecture.drawio.svg`. Open it in draw.io to edit
 
 The keys, payloads and who writes and reads each are in [docs/redis-contract.md](docs/redis-contract.md).
 
-`boiler-relay`, `mqtt-bridge` and `hb-heating-plugin` track `develop`. `heating-web` tracks `main`.
+`boiler-relay`, `mqtt-bridge` and `hb-heating-plugin` track `develop`. `heating-web` and `heating-alarm` track `main`.
 
 ## Clone
 
