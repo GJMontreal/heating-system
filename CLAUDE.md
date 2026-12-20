@@ -15,6 +15,18 @@ The house has two systems. Hydronic is a boiler, pump and zone valves on GPIO, w
 
 Redis is the interface between `mqtt-bridge`, `boiler-relay`, the Homebridge plugin and `heating-web`. `docs/redis-contract.md` lists every key, its payload, its writer and its readers. A change to a key in one repo needs the matching change in the others and in that file.
 
+## Working as coordinator
+
+The interactive Claude session coordinates. It talks to the user, decides what each task needs and spawns a subagent for work that fits one repo or one question. It does small edits and quick lookups itself.
+
+- Give each subagent a self-contained brief: the goal, the files to read first, what is already decided, the repo it may change and the repos it must leave alone.
+- Subagents commit locally inside their own repo. They do not push, tag, deploy, create a remote repo or message anyone. The coordinator asks the user first.
+- Work that crosses repos goes in order. Fix the redis contract in `docs/redis-contract.md` first, then give each repo's agent the agreed keys and payloads.
+- Run agents in parallel only when they touch different repos or files.
+- A subagent's report is a claim. The coordinator runs the tests or reads the diff before it tells the user the work is done.
+- Decisions that belong to the user go to the user as questions. A subagent does not settle them. It lists them in its report.
+- The coordinator keeps the parent `TODO.md` and `docs/redis-contract.md` current and records each decision there.
+
 ## Commands
 
 - Sync submodules to their branch tips: `git submodule update --remote`
