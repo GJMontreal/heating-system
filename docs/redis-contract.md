@@ -61,7 +61,7 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 | Key | Payload | Writer | Readers |
 | --- | --- | --- | --- |
 | `heating/alarm/settings` | `{"stale_seconds", "heartbeat_seconds", "zones": {"<zone name>": {"alarm", "min", "max"}}}`, `alarm` is a boolean, `min` and `max` are numbers or null | `heating-web`, from the Alarms page | `heating-alarm` |
-| `heating/alarm/state` | `{"active", "since", "reasons", "time"}`, `reasons` is a list of `{"zone", "kind", "detail"}` | `heating-alarm` | `hb-heating-plugin`, not yet. `heating-web` |
+| `heating/alarm/state` | `{"active", "since", "reasons", "time"}`, `reasons` is a list of `{"zone", "kind", "detail"}` | `heating-alarm` | `hb-heating-plugin`, which polls it every 10 seconds. `heating-web` |
 
 `stale_seconds` defaults to 7200 and `heartbeat_seconds` to 60. A zone has no alarm unless its `alarm` is true, and `alarm` gates the stale and range checks for that zone. The heartbeat check always runs on `heating/active/heartbeat`. A missing key, invalid JSON or a field of the wrong type gives the defaults for that part, and `heating-alarm` logs one warning. `since` is the UTC time the alarm last went from clear to active, or null while clear. `kind` is `stale`, `out_of_range` or `heartbeat`, `zone` is the zone `name` or null for `heartbeat`, and `detail` is a short text for people. A reader ignores a `kind` it does not know.
 
