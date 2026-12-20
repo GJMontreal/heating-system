@@ -15,4 +15,4 @@ Write a record when a change adds or removes a service, a redis key, a write pat
 | [0003](0003-develop-is-the-development-branch.md) | `develop` is the development branch | Accepted |
 | [0004](0004-plugin-deploy-by-link-switch.md) | Deploy the plugin by staging a folder and moving the link | Accepted |
 | [0005](0005-push-and-tag-need-approval.md) | Every push and tag needs the user's approval | Accepted |
-| [0006](0006-boost-in-homekit.md) | Show boost as a separate accessory per zone | Proposed |
+| [0006](0006-boost-in-homekit.md) | Show boost as a separate accessory per zone | Accepted |

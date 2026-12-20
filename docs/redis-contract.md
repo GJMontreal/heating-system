@@ -65,6 +65,16 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 
 `stale_seconds` defaults to 7200 and `heartbeat_seconds` to 60. A zone has no alarm unless its `alarm` is true, and `alarm` gates the stale and range checks for that zone. The heartbeat check always runs on `heating/active/heartbeat`. A missing key, invalid JSON or a field of the wrong type gives the defaults for that part, and `heating-alarm` logs one warning. `since` is the UTC time the alarm last went from clear to active, or null while clear. `kind` is `stale`, `out_of_range` or `heartbeat`, `zone` is the zone `name` or null for `heartbeat`, and `detail` is a short text for people. A reader ignores a `kind` it does not know. `hb-heating-plugin` shows the alarm as active when `time` is more than 60 seconds old or cannot be parsed, so a stopped `heating-alarm` raises it.
 
+## Boost keys
+
+`heating-web` writes the boost lengths and `hb-heating-plugin` reads them each time a boost starts. Delivery is SET only. `heating-web` saves them to a file on the SD card first, then copies them to redis, and copies them again within 30 seconds if redis loses the key.
+
+| Key | Payload | Writer | Readers |
+| --- | --- | --- | --- |
+| `heating/boost/settings` | `{"zones": {"<sensor path>": {"minutes"}}}`, `minutes` is an integer from 5 to 240 | `heating-web`, from the zone's boost length setting | `hb-heating-plugin`, with GET at the start of each boost |
+
+The zone key is the zone's `sensor_path`, the same value as `path` in the plugin config. A zone with no entry, a missing key, invalid JSON or a `minutes` outside 5 to 240 uses the top level `boostMinutes` of the plugin config, and the plugin logs one warning for an invalid value. The top level value defaults to 60. A change applies to the next boost. A boost already running keeps the length it started with. The key and its readers are the decision in `docs/adr/0006-boost-in-homekit.md`.
+
 ## Rules
 
 - Do not rename a key or change a payload field without changing every reader in the table.

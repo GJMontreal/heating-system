@@ -1,6 +1,6 @@
 # 0006. Show boost as a separate accessory per zone
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-20
 
 ## Context
