@@ -31,3 +31,7 @@ Reasons for a separate accessory, as the coordinator sees them. The user should 
 - The per zone `boostMinutes` in the Homebridge config and its schema entry are removed. A device config that still sets one has it ignored.
 - The `<path>/boost` key and its payload do not change.
 - The TODO item for a boost time remaining service depends on this record.
+
+## Outcome
+
+Shipped on 2026-12-20 as `hb-heating-plugin` 1.4.0 and `heating-web` 0.14.0, then amended by 0007 in plugin 1.5.0 and `heating-web` 0.15.0. A boost accessory is named from the zone name without a trailing "Thermostat", plus Boost. Homebridge's accessory cache still holds the earlier long name, because the cached accessory name does not change when the plugin sets the short one. The Home app shows the names the user set. A stale copy of the old integrated Boost tile stayed in the Home app and had to be removed by hand.

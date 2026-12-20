@@ -22,3 +22,7 @@ The user accepted the proposal with these choices: one default for all zones, an
 - `heating-web` changes its validation, its `GET` and `PUT /api/boost` payloads, its UI and its tests. `hb-heating-plugin` changes `BoostLength` and its tests.
 - A `heating-web` that is older than the plugin writes no `default_minutes`, and the plugin falls through to its own value. A plugin older than `heating-web` ignores the extra field.
 - This amends 0006 for the default only. The per zone rules in 0006 stand.
+
+## Outcome
+
+Shipped on 2026-12-20 in `hb-heating-plugin` 1.5.0 and `heating-web` 0.15.0.

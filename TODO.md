@@ -15,7 +15,7 @@ Work that spans more than one service. Each service keeps its own `TODO.md` for 
 - [ ] Choose between PID gains and a hysteresis loop for the hydronic zones once the faster reports are in. Hysteresis would need a lead term, closing at target minus the rise rate times the report delay. The shadow and the Compare page can run a candidate beside the live controller. The shadow now runs the same limiter as the live service, so Compare shows the effect of the gains alone.
 - [ ] Look at the live integral cap. The live defaults are `kp 1, ki 0.01, kd 0.5, integral_cap 1.0`. After the 2026-11-14 restart cleared the controller's state, Bedrooms and Kitchen fell from a control value of 1.0 to 0.16 and 0.04. That suggests the integral held them open while the rooms were near target. The shadow profile is `kp 1, ki 0.001, kd 0, integral_cap 0.3`. The Study runs that profile in its own config block.
 - [ ] Add a HomeKit service that shows the boost time remaining. Boost stays a Switch for now.
-- [ ] Answer the open questions in `docs/adr/0006-boost-in-homekit.md`, accept it, then build it. It adds a boost length setting to `heating-web` and an optional per zone Boost switch accessory in `hb-heating-plugin`.
+- [ ] Finish the boost device checks: a boost with the default length, with a saved zone length and with a saved default, a boost that times out, and a length change during a running boost. Check the Homebridge UI names the six Boost accessories, which still read "<name> Thermostat Boost" in the cache although the plugin sets the short name. The Home app uses the names the user set.
 - [ ] Remove the two stale links to the old plugin clone on the device. `homebridge-plugin-name` still points at `/home/debian/heating`, and `homebridge-hydronic-heating` points there again. Homebridge loads the first of the three and skips the others, so only `homebridge-central-heating` matters. Keep them until 1.3.1 has run for a few days, because `/home/debian/heating` is the rollback.
 - [ ] Answer the two open questions in the `heating-alarm` `TODO.md`: what `since` should read after a restart, and how a missing reading on a flagged zone should read.
 - [ ] Check the Alarms page and the alarm notification on the phone. A flag on one zone with a lowest limit above its current temperature should raise "Heating alarm" in the Home app.
@@ -23,6 +23,7 @@ Work that spans more than one service. Each service keeps its own `TODO.md` for 
 
 ## Done
 
+- [x] Show boost as an optional Boost switch accessory per zone, with the length set in the `heating-web` Boost page (ADRs 0006 and 0007). It is live on the device from 2026-12-20: `hb-heating-plugin` 1.5.0 and `heating-web` 0.15.0. Each zone's `boostSwitch` flag lives in the Homebridge config. The length for a boost is the zone's saved value, then the saved default, then the Homebridge `boostMinutes`, then 60.
 - [x] Delete the `more_better_modular` branch on origin in `boiler-relay` and `mqtt-bridge` on 2026-12-20. Both were already contained in `develop`.
 - [x] Add the alarm for a stale sensor, a temperature outside a per zone range and a stopped controller heartbeat. It went live on 2026-12-20:
   - `heating-alarm` is a new submodule and service. It reads redis and writes `heating/alarm/state`.
