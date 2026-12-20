@@ -24,7 +24,7 @@ The diagram source is `docs/architecture.drawio.svg`. Open it in draw.io to edit
 
 The keys, payloads and who writes and reads each are in [docs/redis-contract.md](docs/redis-contract.md).
 
-`boiler-relay` and `mqtt-bridge` track `more_better_modular`. `hb-heating-plugin` tracks `develop`. `heating-web` tracks `main`.
+`boiler-relay`, `mqtt-bridge` and `hb-heating-plugin` track `develop`. `heating-web` tracks `main`.
 
 ## Clone
 
