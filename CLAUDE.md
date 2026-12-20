@@ -14,7 +14,7 @@ The house has two systems. Hydronic is a boiler, pump and zone valves on GPIO, w
 
 ## Redis contract
 
-Redis is the interface between `mqtt-bridge`, `boiler-relay`, the Homebridge plugin and `heating-web`. `docs/redis-contract.md` lists every key, its payload, its writer and its readers. A change to a key in one repo needs the matching change in the others and in that file.
+Redis is the interface between `mqtt-bridge`, `boiler-relay`, the Homebridge plugin, `heating-web` and `heating-alarm`. `docs/redis-contract.md` lists every key, its payload, its writer and its readers. A change to a key in one repo needs the matching change in the others and in that file.
 
 ## Working as coordinator
 

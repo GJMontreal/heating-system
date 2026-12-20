@@ -1,6 +1,6 @@
 # Redis contract
 
-Redis is the interface between `mqtt-bridge`, `boiler-relay` and `hb-heating-plugin`. A key name or payload shape change in one repo needs the matching change in the others.
+Redis is the interface between `mqtt-bridge`, `boiler-relay`, `hb-heating-plugin`, `heating-web` and `heating-alarm`. A key name or payload shape change in one repo needs the matching change in the others.
 
 ## Prefix
 
@@ -38,7 +38,7 @@ The status keys in the second table do not start with a sensor path. They start 
 | --- | --- | --- | --- |
 | `heating/<mode>/zones/<zone name>` | `{"system", "control_value", "state", "pid", "confirmed", "confirmed_time", "confirmed_silent", "time"}`, `system` is `hydronic` or `electric`, `state` is 0, 1 or null, `pid` is `{"kp", "ki", "kd", "integral_cap"}`, `confirmed` is 0, 1 or null, `confirmed_time` is a UTC time or null, `confirmed_silent` is true, false or null | the zone thread | `heating-web` |
 | `heating/<mode>/hydronic/boiler` | `{"call", "time"}`, `call` is 0 or 1 | the boiler thread, once per poll | none |
-| `heating/<mode>/heartbeat` | `{"time"}` | the boiler thread, once per poll | none |
+| `heating/<mode>/heartbeat` | `{"time"}` | the boiler thread, once per poll | `heating-alarm`, for the active mode only |
 
 `<zone name>` is the zone `name` in `system_config.json`, not the sensor path. `state` is null until the zone has a target state. `pid` holds the gains that zone's controller runs and is written every tick, including before the zone has a target state. The shadow may run a different profile from the active service, set by the `shadow` section of the config. The legacy controller publishes no status keys, so a reader treats legacy as the defaults 1, 0.01, 0.5 and a cap of 1.0. `confirmed` is the last `Power` the electric zone's relay reported on `tele/<gateway>/+/SENSOR` as a `ZbReceived` message for its configured device, and `confirmed_time` is when the controller received that report, in the same time format as `time`. Both are null for hydronic zones, in shadow mode, and before the first report. The relay answers each command about a second later, so a `confirmed` that differs from `state` for more than a few seconds means a missed command or a relay switched by hand. `confirmed_silent` is true once the zone has had an unconfirmed command for 5 seconds, measured from the first unconfirmed command so resends do not reset it, and false otherwise. A matching report clears it and a mismatching one does not. It is null for hydronic zones and in shadow mode. The relay output also re-sends its state every `mqtt.refresh_interval` seconds, 60 by default. A reader must tolerate a payload without these three fields. In shadow mode `call` comes from the zones' decided states, not from the end-switch pins. The boiler key sits under `hydronic` because the electric system has no boiler.
 
@@ -61,9 +61,9 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 | Key | Payload | Writer | Readers |
 | --- | --- | --- | --- |
 | `heating/alarm/settings` | `{"stale_seconds", "heartbeat_seconds", "zones": {"<zone name>": {"alarm", "min", "max"}}}`, `alarm` is a boolean, `min` and `max` are numbers or null | `heating-web`, from the Alarms page | `heating-alarm` |
-| `heating/alarm/state` | `{"active", "since", "reasons", "time"}`, `reasons` is a list of `{"zone", "kind", "detail"}` | `heating-alarm` | `hb-heating-plugin`, which polls it every 10 seconds. `heating-web` |
+| `heating/alarm/state` | `{"active", "since", "reasons", "time"}`, `reasons` is a list of `{"zone", "kind", "detail"}` | `heating-alarm` | `hb-heating-plugin`, which polls it every 10 seconds, and `heating-web` |
 
-`stale_seconds` defaults to 7200 and `heartbeat_seconds` to 60. A zone has no alarm unless its `alarm` is true, and `alarm` gates the stale and range checks for that zone. The heartbeat check always runs on `heating/active/heartbeat`. A missing key, invalid JSON or a field of the wrong type gives the defaults for that part, and `heating-alarm` logs one warning. `since` is the UTC time the alarm last went from clear to active, or null while clear. `kind` is `stale`, `out_of_range` or `heartbeat`, `zone` is the zone `name` or null for `heartbeat`, and `detail` is a short text for people. A reader ignores a `kind` it does not know.
+`stale_seconds` defaults to 7200 and `heartbeat_seconds` to 60. A zone has no alarm unless its `alarm` is true, and `alarm` gates the stale and range checks for that zone. The heartbeat check always runs on `heating/active/heartbeat`. A missing key, invalid JSON or a field of the wrong type gives the defaults for that part, and `heating-alarm` logs one warning. `since` is the UTC time the alarm last went from clear to active, or null while clear. `kind` is `stale`, `out_of_range` or `heartbeat`, `zone` is the zone `name` or null for `heartbeat`, and `detail` is a short text for people. A reader ignores a `kind` it does not know. `hb-heating-plugin` shows the alarm as active when `time` is more than 60 seconds old or cannot be parsed, so a stopped `heating-alarm` raises it.
 
 ## Rules
 
