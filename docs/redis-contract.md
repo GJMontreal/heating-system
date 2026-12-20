@@ -71,9 +71,9 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 
 | Key | Payload | Writer | Readers |
 | --- | --- | --- | --- |
-| `heating/boost/settings` | `{"zones": {"<sensor path>": {"minutes"}}}`, `minutes` is an integer from 5 to 240 | `heating-web`, from the zone's boost length setting | `hb-heating-plugin`, with GET at the start of each boost |
+| `heating/boost/settings` | `{"default_minutes", "zones": {"<sensor path>": {"minutes"}}}`, `default_minutes` and `minutes` are integers from 5 to 240, and `default_minutes` may be absent | `heating-web`, from the Boost page | `hb-heating-plugin`, with GET at the start of each boost |
 
-The zone key is the zone's `sensor_path`, the same value as `path` in the plugin config. A zone with no entry, a missing key, invalid JSON or a `minutes` outside 5 to 240 uses the top level `boostMinutes` of the plugin config, and the plugin logs one warning for an invalid value. The top level value defaults to 60. A change applies to the next boost. A boost already running keeps the length it started with. The key and its readers are the decision in `docs/adr/0006-boost-in-homekit.md`.
+The zone key is the zone's `sensor_path`, the same value as `path` in the plugin config. The plugin takes the length in this order: the zone's `minutes`, then `default_minutes`, then the top level `boostMinutes` of the plugin config, then 60. A missing key, invalid JSON, an absent field or a value outside 5 to 240 falls through to the next source, and the plugin logs one warning for an invalid value. A change applies to the next boost. A boost already running keeps the length it started with. The key and its readers are the decisions in `docs/adr/0006-boost-in-homekit.md` and `docs/adr/0007-default-boost-length-in-the-web-interface.md`.
 
 ## Rules
 
