@@ -82,9 +82,9 @@ The zone key is the zone's `sensor_path`, the same value as `path` in the plugin
 
 | Key | Payload | Writer | Readers |
 | --- | --- | --- | --- |
-| `heating/outside/temperature` | `{"value", "units", "time"}`, `units` is `C` | `heating-outside` | `heating-web`, which records each new `time` in the history database |
+| `heating/outside/temperature` | `{"value", "units", "time", "station"}`, `units` is `C`, `station` is the display name of the station that supplied the value | `heating-outside` | `heating-web`, which records each new `time` in the history database |
 
-`time` is the UTC time of the observation as the source reports it, in the same format as the other `time` fields, not the time of the poll. The config file `/etc/heating/outside.json` lists the stations in order of preference. The service uses the first station with an observation newer than its age limit, and otherwise the newest observation of any station. The key does not say which station supplied the value. `heating-outside` accepts a reading only when `air_temp` is present and its quality flag is 100. A failed request leaves the key as it was, so a reader judges the age of the reading from `time`. `heating-outside` writes no estimate and no default. A key that was never written means no outside temperature.
+`time` is the UTC time of the observation as the source reports it, in the same format as the other `time` fields, not the time of the poll. The config file `/etc/heating/outside.json` lists the stations in order of preference, each as an `id` and a display `name`. The service uses the first station with an observation newer than its age limit, and otherwise the newest observation of any station. `station` is the `name` the config file gives that station, not the name the source returns. A reader tolerates a payload without `station`, from a writer older than this field. `heating-outside` accepts a reading only when `air_temp` is present and its quality flag is 100. A failed request leaves the key as it was, so a reader judges the age of the reading from `time`. `heating-outside` writes no estimate and no default. A key that was never written means no outside temperature.
 
 ## Rules
 
