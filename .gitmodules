@@ -18,3 +18,7 @@
 	path = heating-alarm
 	url = git@github.com:GJMontreal/heating-alarm.git
 	branch = main
+[submodule "heating-outside"]
+	path = heating-outside
+	url = git@github.com:GJMontreal/heating-outside.git
+	branch = main
