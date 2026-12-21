@@ -25,12 +25,13 @@ Options considered for the fetch:
 
 The source is the MSC GeoMet OGC API of Environment and Climate Change Canada, `swob-realtime` collection, with no key:
 
-- Primary: the McTavish automatic station, `msc_id` 7024745, about 2 km from the site. It reported once a minute when checked on 2026-12-21.
-- Fallback: the Trudeau manned station, `msc_id` 7025251, about 15 km away. It reported every 20 to 60 minutes. The service uses it only when McTavish has no observation newer than a set age.
+- The station ids are not in the code. A config file on the device, `/etc/heating/outside.json`, holds an ordered list of ids and the seconds between polls. The service tries them in that order and refuses to start without a valid file. The first list is McTavish, then Trudeau, described below.
+- First: the McTavish automatic station, `msc_id` 7024745, about 2 km from the site. It reported once a minute when checked on 2026-12-21.
+- Second: the Trudeau manned station, `msc_id` 7025251, about 15 km away. It reported every 20 to 60 minutes. The service uses it only when no earlier station has an observation newer than a set age.
 - Query: `GET https://api.weather.gc.ca/collections/swob-realtime/items?f=json&limit=1&sortby=-date_tm-value&msc_id-value=<id>`. `date_tm-value` is the UTC observation time, `air_temp` is in C, and `air_temp-qa` is the quality flag, 100 when checked. The service rejects a reading with no `air_temp` or a flag other than 100.
 - The licence asks for acknowledgement of ECCC as the source. Source: https://eccc-msc.github.io/open-data/licence/readme_en/, no date found. The licence version needs checking before use.
 - Rejected: Open-Meteo, which limits the free API to non-commercial use and may change its terms at any time. MET Norway, which needs a contact email or website in the User-Agent.
-- The service polls every 5 minutes. No source page states a rate limit, so this is my choice.
+- The poll interval is in the same config file. The first value is 300 seconds. No source page states a rate limit, so this is my choice.
 
 ## Consequences
 
