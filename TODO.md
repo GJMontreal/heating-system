@@ -19,7 +19,8 @@ Work that spans more than one service. Each service keeps its own `TODO.md` for 
 - [ ] Remove the two stale links to the old plugin clone on the device. `homebridge-plugin-name` still points at `/home/debian/heating`, and `homebridge-hydronic-heating` points there again. Homebridge loads the first of the three and skips the others, so only `homebridge-central-heating` matters. Keep them until 1.3.1 has run for a few days, because `/home/debian/heating` is the rollback.
 - [ ] Answer the two open questions in the `heating-alarm` `TODO.md`: what `since` should read after a restart, and how a missing reading on a flagged zone should read.
 - [ ] Check the Alarms page and the alarm notification on the phone. A flag on one zone with a lowest limit above its current temperature should raise "Heating alarm" in the Home app.
-- [ ] Add `heating-alarm` to `docs/architecture.drawio` and its SVG. They do not show it yet.
+- [ ] Add `heating-alarm` and `heating-outside` to `docs/architecture.drawio` and its SVG. They do not show either yet. The user keeps that file.
+- [ ] Build `heating-outside` and the outside line on the Trends page (ADR 0009). Settle the open questions in the ADR: the age at which the service switches from McTavish to Trudeau, the age at which Trends leaves a gap, whether Trends names the station, and which charts get the line. Check the ECCC licence version.
 
 ## Done
 

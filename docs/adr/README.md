@@ -17,3 +17,5 @@ Write a record when a change adds or removes a service, a redis key, a write pat
 | [0005](0005-push-and-tag-need-approval.md) | Every push and tag needs the user's approval | Accepted |
 | [0006](0006-boost-in-homekit.md) | Show boost as a separate accessory per zone | Accepted |
 | [0007](0007-default-boost-length-in-the-web-interface.md) | Edit the default boost length in the web interface | Accepted |
+| [0008](0008-alarm-notification-through-ntfy.md) | Send alarm notifications through ntfy | Proposed |
+| [0009](0009-outside-temperature-fetcher-service.md) | Fetch the outside temperature in a separate service | Accepted |

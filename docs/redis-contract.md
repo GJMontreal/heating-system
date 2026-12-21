@@ -1,6 +1,6 @@
 # Redis contract
 
-Redis is the interface between `mqtt-bridge`, `boiler-relay`, `hb-heating-plugin`, `heating-web` and `heating-alarm`. A key name or payload shape change in one repo needs the matching change in the others.
+Redis is the interface between `mqtt-bridge`, `boiler-relay`, `hb-heating-plugin`, `heating-web`, `heating-alarm` and `heating-outside`. A key name or payload shape change in one repo needs the matching change in the others.
 
 ## Prefix
 
@@ -53,6 +53,7 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 | `heating/versions/heating-web` | `heating-web`, once at startup | `heating-web` |
 | `heating/versions/heating-alarm` | `heating-alarm`, once at startup | `heating-web` |
 | `heating/versions/hb-heating-plugin` | `hb-heating-plugin`, once when Homebridge finishes launching | `heating-web` |
+| `heating/versions/heating-outside` | `heating-outside`, once at startup | `heating-web` |
 
 ## Alarm keys
 
@@ -75,6 +76,16 @@ Each service writes its version once at startup. Delivery is SET only. Every key
 
 The zone key is the zone's `sensor_path`, the same value as `path` in the plugin config. The plugin takes the length in this order: the zone's `minutes`, then `default_minutes`, then the top level `boostMinutes` of the plugin config, then 60. A missing key, invalid JSON, an absent field or a value outside 5 to 240 falls through to the next source, and the plugin logs one warning for an invalid value. A change applies to the next boost. A boost already running keeps the length it started with. The key and its readers are the decisions in `docs/adr/0006-boost-in-homekit.md` and `docs/adr/0007-default-boost-length-in-the-web-interface.md`.
 
+## Outside keys
+
+`heating-outside` polls the MSC GeoMet `swob-realtime` collection of Environment and Climate Change Canada every 5 minutes and writes the newest accepted observation. Delivery is SET only. The decision is `docs/adr/0009-outside-temperature-fetcher-service.md`.
+
+| Key | Payload | Writer | Readers |
+| --- | --- | --- | --- |
+| `heating/outside/temperature` | `{"value", "units", "time"}`, `units` is `C` | `heating-outside` | `heating-web`, which records each new `time` in the history database |
+
+`time` is the UTC time of the observation as the source reports it, in the same format as the other `time` fields, not the time of the poll. The source is the McTavish station, with the Trudeau station as the fallback. The key does not say which station supplied the value. `heating-outside` accepts a reading only when `air_temp` is present and its quality flag is 100. A failed request leaves the key as it was, so a reader judges the age of the reading from `time`. `heating-outside` writes no estimate and no default. A key that was never written means no outside temperature.
+
 ## Rules
 
 - Do not rename a key or change a payload field without changing every reader in the table.
@@ -85,5 +96,6 @@ The zone key is the zone's `sensor_path`, the same value as `path` in the plugin
 
 - The plugin reads no `current_temperature` at startup, only subscribes. After a plugin restart the temperature is empty until the next sensor report.
 - `current_battery_voltage` and `control_value` have no reader.
+- The age at which `heating-web` stops drawing the outside temperature as current is open in ADR 0009, and so is the age at which `heating-outside` switches from McTavish to Trudeau.
 - `heating-web` reads only the zone keys of the status keys. `hydronic/boiler` has no reader yet. `heating-alarm` reads `heating/active/heartbeat`.
 - Nothing checks this table against the code. A contract test that reads each repo's key names would catch a rename.
